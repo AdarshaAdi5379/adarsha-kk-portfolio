@@ -1,0 +1,39 @@
+import React, { useState } from 'react';
+import axios from 'axios';
+
+const ContactForm = () => {
+  const [formData, setFormData] = useState({ name:'', email:'', message:'' });
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = e => setFormData({...formData, [e.target.name]: e.target.value});
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setError('');
+    setSuccess(false);
+    try {
+      await axios.post(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/contact`, formData);
+      setSuccess(true);
+      setFormData({ name:'', email:'', message:'' });
+    } catch(err){
+      console.error(err);
+      setError('Failed to send message. Please try again later.');
+    }
+  }
+
+  return (
+    <section id="contact" className="p-6">
+      <h2 className="text-2xl font-semibold mb-4 text-center">Contact</h2>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 w-full max-w-md mx-auto">
+        <input name="name" value={formData.name} onChange={handleChange} placeholder="Name" required className="border p-2 rounded"/>
+        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="Email" required className="border p-2 rounded"/>
+        <textarea name="message" value={formData.message} onChange={handleChange} placeholder="Message" required className="border p-2 rounded"/>
+        <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Send</button>
+        {success && <p className="text-green-500 mt-2 text-center">Message sent successfully!</p>}
+        {error && <p className="text-red-500 mt-2 text-center">{error}</p>}
+      </form>
+    </section>
+  )
+}
+
+export default ContactForm;
